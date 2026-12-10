@@ -44,7 +44,7 @@
   /* ---------------- strings ---------------- */
   var T = {
     ar: {
-      title: NAME_AR + ' | مساعد الدبلومة', nm: NAME_AR, sub: 'اسأل عن محتوى الدبلومة', open: 'تحدث مع ' + NAME_AR, close: 'إغلاق',
+      title: NAME_AR + ' | مساعد الدبلومة', nm: NAME_AR, sub: 'اسأل عن محتوى الدبلومة', reset: 'محادثة جديدة', ideas: 'أسئلة مقترحة', ideasTitle: 'اختر سؤالًا', open: 'تحدث مع ' + NAME_AR, close: 'إغلاق',
       ph: 'اكتب سؤالك هنا...', send: 'إرسال',
       peek: function (n) { return n ? 'أهلًا ' + n + '! أنا ' + NAME_AR + ' 👋 صاحبك في عالم الداتا. محتاج إيد في محاضرة أو مفهوم؟ اسألني!' : 'أهلًا! أنا ' + NAME_AR + ' 👋 مساعدك الذكي في دبلومة تحليل البيانات وذكاء الأعمال. اسألني عن المنهج والشهادة، أو أي سؤال في Excel و Power BI.'; },
       hi: function (n) { return 'مرحبًا' + (n ? '، ' + n : '') + '. أنا ' + NAME_AR + '، المساعد الذكي لدبلومة تحليل البيانات وذكاء الأعمال. اسألني عن المنهج أو الفصول أو طريقة التعلم أو أي موضوع في Excel و Power BI و DAX. الأسئلة المتعلقة بالأسعار أو الإعدادات التقنية سأحوّلها مباشرة إلى الأستاذ محمود.'; },
@@ -61,7 +61,7 @@
       waText: function (q) { return 'مرحبًا أستاذ محمود، لدي سؤال: ' + q; }, waGeneric: 'مرحبًا أستاذ محمود، لدي سؤال بخصوص الدبلومة.'
     },
     en: {
-      title: NAME_EN + ' | Diploma Assistant', nm: NAME_EN, sub: 'Ask about the course content', open: 'Chat with ' + NAME_EN, close: 'Close',
+      title: NAME_EN + ' | Diploma Assistant', nm: NAME_EN, sub: 'Ask about the course content', reset: 'New chat', ideas: 'Suggested questions', ideasTitle: 'Pick a question', open: 'Chat with ' + NAME_EN, close: 'Close',
       ph: 'Type your question...', send: 'Send',
       peek: function (n) { return n ? 'Hi ' + n + '! I am ' + NAME_EN + ' 👋 your data sidekick. Stuck on a lecture or a concept? Ask me!' : 'Hi! I am ' + NAME_EN + ' 👋 your data sidekick for the AI-Powered Data Analytics & BI Diploma. Ask me about the syllabus, the certificate, or any Excel and Power BI question.'; },
       hi: function (n) { return 'Hello' + (n ? ', ' + n : '') + '. I am ' + NAME_EN + ', the AI assistant for the AI-Powered Data Analytics & BI Diploma. Ask me about the syllabus, chapters, how learning works, or any Excel, Power BI or DAX topic. Questions about pricing or technical setup go straight to Mahmoud.'; },
@@ -152,7 +152,7 @@ button{cursor:pointer}\
 .hx{position:absolute;top:6px;inset-inline-end:6px;width:24px;height:24px;border:0;border-radius:50%;background:none;color:var(--ink-3,#8C9CC0);display:grid;place-items:center}\
 .hx:hover{background:var(--surface-2,rgba(255,255,255,.08))}\
 .hx .ic{width:14px;height:14px}\
-.fab:focus-visible,.x:focus-visible,.chip:focus-visible,.go:focus-visible,.wab:focus-visible,.sub:focus-visible,.hx:focus-visible{outline:2px solid var(--teal-2,#00E5C3);outline-offset:3px}\
+.fab:focus-visible,.x:focus-visible,.sg:focus-visible,.chip:focus-visible,.go:focus-visible,.wab:focus-visible,.sub:focus-visible,.hx:focus-visible{outline:2px solid var(--teal-2,#00E5C3);outline-offset:3px}\
 .ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}\
 .panel{position:absolute;bottom:80px;inset-inline-end:0;width:min(380px,calc(100vw - 24px));height:min(580px,calc(100dvh - 112px));display:flex;flex-direction:column;overflow:hidden;background:var(--solid,#12244C);border:1px solid var(--line-2,rgba(255,255,255,.18));border-radius:20px;box-shadow:var(--shadow,0 24px 60px rgba(0,0,0,.35));animation:pop .18s ease-out;transform-origin:bottom}\
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}\
@@ -164,6 +164,12 @@ button{cursor:pointer}\
 .tt span{display:block;font-size:12px;color:var(--ink-3,#8C9CC0)}\
 .x{width:34px;height:34px;border:0;background:none;border-radius:10px;color:var(--ink-3,#8C9CC0);display:grid;place-items:center}\
 .x:hover{background:var(--surface-2,rgba(255,255,255,.08))}\
+.x .ic,.sg .ic{width:18px;height:18px}\
+.sg{width:42px;height:42px;border:1px solid var(--line-2,rgba(255,255,255,.18));border-radius:50%;flex:0 0 auto;background:none;color:var(--gold,#FFB800);display:grid;place-items:center;cursor:pointer}\
+.sg:hover,.sg[aria-expanded="true"]{background:var(--surface-2,rgba(255,255,255,.11))}\
+.tray{padding:10px 12px;border-top:1px solid var(--line,rgba(255,255,255,.09));background:var(--surface,rgba(255,255,255,.045));max-height:38%;overflow:auto}\
+.tray[hidden]{display:none}\
+.trh{font-size:12px;font-weight:700;color:var(--ink-3,#A9B8D9);margin-bottom:8px}\
 .x .ic{width:18px;height:18px}\
 .log{position:relative;flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;}\
 .m{max-width:88%;padding:10px 14px;border-radius:16px;word-wrap:break-word;overflow-wrap:anywhere;white-space:normal}\
@@ -216,6 +222,8 @@ button{cursor:pointer}\
     chat: '<path d="M4 19.5 5.3 15A8 8 0 1 1 9 18.7z"/><path d="M9 10.5h6M9 13.5h4"/>',
     spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    reset: '<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/>',
+    idea: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.2 1.1 2.2h5c0-1 .4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
     send: '<path d="M5 12h14M13 6l6 6-6 6"/>'
   };
   function svg(k) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + ICON[k] + '</svg>'; }
@@ -234,15 +242,16 @@ button{cursor:pointer}\
     '<div class="wrap' + (SIDE ? (SIDE === 'right' ? ' s-r' : ' s-l') : '') + '" id="wrap">' +
     '<section class="panel" id="panel" role="dialog" aria-modal="false" hidden>' +
     '<header class="hd"><span class="av">' + svg('spark') + '</span><div class="tt"><b id="ttl"></b><span id="sub"></span></div>' +
-    '<button class="x" id="close" type="button">' + svg('x') + '</button></header>' +
+    '<button class="x" id="reset" type="button">' + svg('reset') + '</button><button class="x" id="close" type="button">' + svg('x') + '</button></header>' +
     '<div class="log" id="log" role="log" aria-live="polite"></div>' +
-    '<form class="in" id="form" autocomplete="off"><textarea id="box" rows="1" maxlength="1000"></textarea>' +
+    '<div class="tray" id="tray" hidden><div class="trh" id="trh"></div><div class="chips" id="trc"></div></div>' +
+    '<form class="in" id="form" autocomplete="off"><button class="sg" id="ideas" type="button">' + svg('idea') + '</button><textarea id="box" rows="1" maxlength="1000"></textarea>' +
     '<button class="go" id="sendBtn" type="submit">' + svg('send') + '</button></form>' +
     '<div class="ft" id="note"></div></section>' +
     '<button class="fab" id="fab" type="button" aria-expanded="false">' + ROBOT + '</button></div>';
 
   function $(id) { return sh.getElementById(id); }
-  var els = { wrap: $('wrap'), panel: $('panel'), fab: $('fab'), close: $('close'), log: $('log'), form: $('form'), box: $('box'), send: $('sendBtn'), ttl: $('ttl'), sub: $('sub'), note: $('note') };
+  var els = { wrap: $('wrap'), panel: $('panel'), fab: $('fab'), close: $('close'), reset: $('reset'), ideas: $('ideas'), tray: $('tray'), trh: $('trh'), trc: $('trc'), log: $('log'), form: $('form'), box: $('box'), send: $('sendBtn'), ttl: $('ttl'), sub: $('sub'), note: $('note') };
 
   /* ---------------- rendering ---------------- */
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
@@ -327,13 +336,38 @@ button{cursor:pointer}\
     state.msgs.forEach(renderMsg);
     if (!state.msgs.length) {
       var chips = el('div', 'chips');
-      (u ? t('chipsPortal') : t('chipsSite')).forEach(function (q) {
-        var b = el('button', 'chip', q); b.type = 'button'; b.addEventListener('click', function () { submit(q); }); chips.appendChild(b);
-      });
+      fillChips(chips);
       els.log.appendChild(chips);
     }
+    buildTray();
     scrollDown();
   }
+  function fillChips(box, afterClick) {
+    var u = currentUser();
+    (u ? t('chipsPortal') : t('chipsSite')).forEach(function (q) {
+      var b = el('button', 'chip', q); b.type = 'button';
+      b.addEventListener('click', function () { if (afterClick) afterClick(); submit(q); });
+      box.appendChild(b);
+    });
+  }
+  function closeTray() { els.tray.hidden = true; els.ideas.setAttribute('aria-expanded', 'false'); }
+  function buildTray() {
+    els.trc.textContent = ''; els.trh.textContent = t('ideasTitle');
+    fillChips(els.trc, closeTray);
+    els.ideas.setAttribute('aria-label', t('ideas')); els.ideas.title = t('ideas');
+    els.reset.setAttribute('aria-label', t('reset')); els.reset.title = t('reset');
+  }
+  els.ideas.addEventListener('click', function () {
+    var show = els.tray.hidden; els.tray.hidden = !show; els.ideas.setAttribute('aria-expanded', show ? 'true' : 'false');
+  });
+  /* start over: new session id, clear the track, ignore any reply still in flight */
+  var gen = 0;
+  function resetChat() {
+    gen++; state.busy = false; els.send.disabled = false; typing(false); els.wrap.classList.remove('think');
+    state.msgs = []; state.sid = 's' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    persist(); closeTray(); els.box.value = ''; autosize(); renderAll(); els.box.focus();
+  }
+  els.reset.addEventListener('click', resetChat);
 
   function applyLang() {
     var rtl = lang() === 'ar';
@@ -379,15 +413,18 @@ button{cursor:pointer}\
     var userCount = state.msgs.filter(function (m) { return m.r === 'u'; }).length;
     if (userCount >= MAX_USER_MSGS) { addBot(t('limit')); return; }
 
+    closeTray();
     var chips = els.log.querySelector('.chips'); if (chips) chips.remove();
     var um = { r: 'u', t: text }; state.msgs.push(um); persist(); renderMsg(um);
     els.box.value = ''; autosize();
     state.busy = true; els.send.disabled = true; typing(true); els.wrap.classList.add('think');
 
+    var myGen = gen;
     var history = state.msgs.slice(-10).map(function (m) { return { role: m.r === 'u' ? 'user' : 'assistant', text: m.t }; });
     var u = currentUser();
     post({ action: 'chat', sessionId: state.sid, source: currentSource(), lang: lang(), user: u ? { name: u.name } : null, messages: history })
       .then(function (r) {
+        if (myGen !== gen) return;
         typing(false); state.busy = false; els.send.disabled = false; els.wrap.classList.remove('think');
         if (r && r.ok) {
           addBot(r.reply, r.escalated ? { id: r.escalationId, needContact: !!r.needContact, q: text, sent: false } : null);
