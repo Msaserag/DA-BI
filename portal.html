@@ -124,6 +124,8 @@ html[dir="rtl"] .l-card .eyebrow{letter-spacing:.02em}
 .l-card .btn-p{width:100%}
 .err{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:rgba(255,90,90,.1);border:1px solid rgba(255,90,90,.35);color:var(--bad);font-size:14px;margin-bottom:16px}
 .err .ico{margin-top:2px}
+.okbox{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:rgba(0,201,167,.12);border:1px solid rgba(0,201,167,.4);color:var(--ink);font-size:14px;margin-bottom:14px}
+.okbox .ico{margin-top:2px;color:var(--teal-2)}
 .l-back{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-size:14px;color:var(--ink-3);text-decoration:none}
 .l-back:hover{color:var(--teal-2)}
 .secure{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:18px;font-size:12.5px;color:var(--ink-3)}
@@ -508,7 +510,7 @@ button.watch{cursor:pointer;font-family:inherit}
       </div>
       <div class="row-between">
         <label class="check" for="remember"><input type="checkbox" id="remember"><span class="ar">تذكّرني على هذا الجهاز</span><span class="en">Keep me signed in on this device</span></label>
-        <a class="link" id="forgot" href="https://wa.me/201550888810" target="_blank" rel="noopener"><span class="ar">نسيت كلمة المرور؟</span><span class="en">Forgot password?</span></a>
+        <a class="link" id="forgot" href="#forgot"><span class="ar">نسيت كلمة المرور؟</span><span class="en">Forgot password?</span></a>
       </div>
       <div class="cfbox" id="cfBox" hidden></div>
       <button class="btn btn-p" id="loginBtn" type="submit"><span class="lbl"><span class="ar">دخول</span><span class="en">Sign in</span></span><span class="ico flip" data-i="arrow"></span></button>
@@ -518,6 +520,21 @@ button.watch{cursor:pointer;font-family:inherit}
         <a class="link" id="regLink" href="https://da-bi-diploma.vercel.app/#join" target="_blank" rel="noopener"><span class="ar">سجّل بياناتك</span><span class="en">Register here</span></a>
       </div>
       <a class="l-back" href="index.html"><span class="ico flip" data-i="back"></span><span class="ar">العودة إلى صفحة الدبلومة</span><span class="en">Back to the diploma page</span></a>
+    </form>
+    <form class="l-card" id="forgotForm" hidden novalidate>
+      <p class="eyebrow"><span class="ar">استعادة كلمة المرور</span><span class="en">Password help</span></p>
+      <h2><span class="ar">نسيت كلمة المرور؟</span><span class="en">Forgot your password?</span></h2>
+      <p><span class="ar">اكتب اسم المستخدم أو بريدك المسجّل، وسنرسل إليك كلمة مرور مؤقتة جديدة بالبريد الإلكتروني. ستختار كلمة مرور خاصة بك عند الدخول التالي.</span><span class="en">Enter your username or your registered email. We will email you a new temporary password, and you will choose your own when you sign in next.</span></p>
+      <div class="err" id="fpErr" hidden><span class="ico" data-i="alert"></span><div><span id="fpErrTxt"></span></div></div>
+      <div class="okbox" id="fpOk" hidden><span class="ico" data-i="check"></span><div id="fpOkTxt"></div></div>
+      <div class="f">
+        <label for="fpId"><span class="ar">اسم المستخدم أو البريد الإلكتروني</span><span class="en">Username or email</span></label>
+        <div class="inp"><input id="fpId" type="text" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="sara.ahmed"></div>
+      </div>
+      <div class="cfbox" id="fpCf" hidden></div>
+      <button class="btn btn-p" id="fpBtn" type="submit"><span class="lbl"><span class="ar">أرسل لي كلمة مرور جديدة</span><span class="en">Email me a new password</span></span><span class="ico flip" data-i="arrow"></span></button>
+      <div class="newbie"><span class="ar">لم تصلك الرسالة؟</span><span class="en">Did not get the email?</span> <a class="link" id="fpWa" href="https://wa.me/201550888810" target="_blank" rel="noopener"><span class="ar">تواصل معنا على واتساب</span><span class="en">Contact us on WhatsApp</span></a></div>
+      <a class="l-back" href="#" id="fpBack"><span class="ico flip" data-i="back"></span><span class="ar">العودة إلى تسجيل الدخول</span><span class="en">Back to sign in</span></a>
     </form>
   </div>
 </section>
@@ -676,7 +693,7 @@ const store = {
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const configured = /^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL);
 $('regLink').href = FORM_URL;
-['forgot','errWa','support'].forEach(id=>$(id).href = 'https://wa.me/'+WA_NUMBER);
+['fpWa','errWa','support'].forEach(id=>$(id).href = 'https://wa.me/'+WA_NUMBER);
 
 /* ---------- icons ---------- */
 const I = {
@@ -731,6 +748,9 @@ const T = {
        session_expired:'انتهت جلستك. يُرجى تسجيل الدخول مرة أخرى.',
        captcha_required:'لحماية حسابك، أكمل خطوة التحقق السريعة أدناه ثم اضغط دخول.',
        captcha_failed:'لم تكتمل خطوة التحقق. أعد المحاولة ثم اضغط دخول.',
+       fp_empty:'اكتب اسم المستخدم أو بريدك المسجّل.', fp_captcha:'أكمل خطوة التحقق السريعة أدناه ثم اضغط إرسال.',
+       fp_sent:'إذا كان الحساب مفعّلًا، فقد أرسلنا كلمة مرور مؤقتة جديدة إلى بريدك المسجّل. تفقّد البريد المزعج أيضًا. يمكنك طلب رسالة جديدة بعد 30 دقيقة.',
+       fp_busy:'الطلبات كثيرة الآن. حاول مرة أخرى بعد قليل أو تواصل معنا على واتساب.',
        network:'تعذّر الاتصال بالخادم. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.',
        server_error:'حدث خطأ مؤقت. حاول مرة أخرى بعد قليل.',
        setup:'البوابة قيد الإعداد حاليًا. تواصل معنا على واتساب.',
@@ -762,6 +782,9 @@ const T = {
        session_expired:'Your session has ended. Please sign in again.',
        captcha_required:'To protect your account, complete the quick check below, then press Sign in.',
        captcha_failed:'The security check did not pass. Try it again, then press Sign in.',
+       fp_empty:'Enter your username or your registered email.', fp_captcha:'Complete the quick check below, then press Send.',
+       fp_sent:'If the account is active, we emailed a new temporary password to your registered address. Check your spam folder too. You can ask for another email after 30 minutes.',
+       fp_busy:'Too many requests right now. Try again shortly or contact us on WhatsApp.',
        network:'Could not reach the server. Check your internet connection and try again.',
        server_error:'A temporary error occurred. Please try again shortly.',
        setup:'The portal is being set up. Please contact us on WhatsApp.',
@@ -787,6 +810,7 @@ const WA_CODES = ['pending','suspended','expired','locked','setup','campaign_end
 /* ---------- language & theme ---------- */
 let S = null, C = null, TOKEN = null, LASTPW = null;
 let lastErr = null, lastArg = '';
+let fpLast = null, FCF = null, fcfId = null;
 const TS_KEY = '0x4AAAAAAFQCuD6m16_FLnIW';            // Cloudflare Turnstile site key (public)
 let CF = null, cfId = null, cfLoading = null;
 function loadTS(){
@@ -810,6 +834,7 @@ function setLang(l){
   document.title = t('title'); $('q').placeholder = t('search');
   store.set('localStorage','serag-lang',l);
   if(lastErr) showErr(lastErr, lastArg);
+  if(fpLast) fpRender();
   if(C) render();
 }
 document.querySelectorAll('.langBtn').forEach(b=>b.addEventListener('click',()=>setLang(root.dataset.lang==='ar'?'en':'ar')));
@@ -829,6 +854,44 @@ async function api(body){
   }catch(e){ return {ok:false, code:'network'}; }
   try{ return await res.json(); }catch(e){ return {ok:false, code:'server_error'}; }
 }
+
+/* ---------- forgot password: a new temporary password by email (interim cycle) ---------- */
+async function showCaptchaFp(lang){
+  $('fpCf').hidden = false;
+  try{ await loadTS(); }catch(e){ return; }
+  if(fcfId === null) fcfId = turnstile.render('#fpCf', {sitekey:TS_KEY, theme:'auto', language:lang||'auto',
+    callback:t=>{ FCF=t; }, 'expired-callback':()=>{ FCF=null; }, 'error-callback':()=>{ FCF=null; }});
+  else turnstile.reset(fcfId);
+  FCF = null;
+}
+function fpRender(){
+  const L = T[root.dataset.lang||'ar'];
+  $('fpErr').hidden = !(fpLast && fpLast[0]==='err'); $('fpOk').hidden = !(fpLast && fpLast[0]==='ok');
+  if(!fpLast) return;
+  const m = L[fpLast[1]] || L.server_error;
+  (fpLast[0]==='err' ? $('fpErrTxt') : $('fpOkTxt')).textContent = typeof m==='function' ? m() : m;
+}
+function fpShow(kind, key){ fpLast = [kind, key]; fpRender(); }
+function fpOpen(show){
+  $('loginForm').hidden = show; $('forgotForm').hidden = !show; fpLast = null; fpRender();
+  if(show){ $('fpId').value = $('username').value.trim(); showCaptchaFp(root.dataset.lang||'ar'); $('fpId').focus(); }
+  else $('username').focus();
+}
+$('forgot').addEventListener('click', e=>{ e.preventDefault(); fpOpen(true); });
+$('fpBack').addEventListener('click', e=>{ e.preventDefault(); fpOpen(false); });
+$('forgotForm').addEventListener('submit', async e=>{
+  e.preventDefault(); fpLast = null; fpRender();
+  const id = $('fpId').value.trim();
+  if(!id){ fpShow('err','fp_empty'); return; }
+  const btn = $('fpBtn'), lbl = btn.querySelector('.lbl'), old = lbl.innerHTML;
+  btn.disabled = true; lbl.textContent = t('checking');
+  const r = await api({action:'forgot_password', id, cf:FCF});
+  lbl.innerHTML = old;
+  if(window.turnstile && fcfId !== null){ turnstile.reset(fcfId); } FCF = null;
+  if(!r.ok){ btn.disabled = false; fpShow('err', {captcha_required:'fp_captcha', captcha_failed:'captcha_failed', bad_input:'fp_empty', busy:'fp_busy'}[r.code] || (r.code==='network' ? 'network' : 'server_error')); return; }
+  fpShow('ok','fp_sent');
+  setTimeout(()=>{ btn.disabled = false; }, 30000);          // one request at a time
+});
 
 /* ---------- login UI ---------- */
 function showErr(code, arg){
@@ -1433,7 +1496,7 @@ function render(){
   if(newCount) $('chips').insertAdjacentHTML('beforeend','<span class="chip new">'+ic('bell')+t('newL')(newCount)+'</span>');
   renderNotes();
   $('privNote').innerHTML = S.e ? t('priv')(esc(S.e)) : t('privNoEmail');
-  if(C.support){ ['forgot','errWa','support'].forEach(id=>$(id).href = 'https://wa.me/'+C.support); }
+  if(C.support){ ['fpWa','errWa','support'].forEach(id=>$(id).href = 'https://wa.me/'+C.support); }
 
   const course = C.chapters.filter(c=>c.id!=='L');
   paintProgress();

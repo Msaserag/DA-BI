@@ -329,7 +329,7 @@ tr.main:hover td{background:var(--surface-2)}
 .ann .meta{font-size:12px;color:var(--ink-3)}
 .ann.off{opacity:.55}
 
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:95;background:var(--solid);border:1px solid var(--line-2);padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:var(--shadow)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:200;background:var(--solid);border:1px solid var(--line-2);padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:var(--shadow)}
 .loading{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:var(--bg)}
 .spin{width:40px;height:40px;border-radius:50%;border:3px solid var(--line-2);border-top-color:var(--teal);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -439,6 +439,9 @@ details.emf summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
 .fb-sug{display:inline-flex;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;background:rgba(0,201,167,.15);color:var(--teal-2)}
 
 /* users tab (v2.21.0) */
+.ferr{color:var(--bad);font-size:12.5px;font-weight:600}
+.f input.bad,.f select.bad{border-color:var(--bad)}
+.um-b .err{margin-bottom:0}
 #tb .acts{flex-wrap:nowrap}
 #tb td:nth-child(2){white-space:nowrap}
 .um{position:fixed;inset:0;z-index:120;background:rgba(5,10,24,.62);backdrop-filter:blur(4px);display:flex;justify-content:center;align-items:flex-start;padding:6vh 14px 14px;overflow:auto}
@@ -2178,6 +2181,7 @@ Object.assign(ERR, {duplicate:'That email is already in the list.', bad_input:'C
   bad_username:'Usernames use 3 to 40 letters, digits, dots, dashes or underscores.', username_taken:'That username is already taken.',
   not_approved:'Approve this trainee first. Approving creates the login.', campaign_user:'Crash course users sign in without a password reset here.',
   confirm_mismatch:'The email you typed does not match.', inactive:'Make this team member active first.'});
+Object.assign(ERR, {bad_name:'Enter the full name (letters only, at least 3 characters).', bad_email:'That email address is not valid.', bad_until:'Pick an access end date that is today or later.'});
 const U = {tab:'trainees', staff:null};
 const uVn = v => String(v||'0').split('.').reduce((a,x)=>a*1000+(+x||0),0);
 const uReady = () => !!(D && uVn(D.version) >= uVn('2.21.0'));
@@ -2197,11 +2201,11 @@ $('umX').addEventListener('click', uClose);
 $('um').addEventListener('mousedown', e=>{ if(e.target===$('um')) uClose(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !$('um').hidden){ e.stopPropagation(); uClose(); } }, true);
 
-const uF = (id, label, val, o) => { o = o||{};
+const uF = (id, label, val, o, o2) => { if(typeof o==='string'){ o2 = o2||{}; o2.type = o; o = o2; } o = o||{};
   return '<div class="f'+(o.full?' full':'')+'"><label for="'+id+'">'+label+'</label>'+
   (o.area ? '<textarea id="'+id+'" rows="2"'+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+'>'+esc(val||'')+'</textarea>'
           : '<input id="'+id+'" type="'+(o.type||'text')+'" value="'+esc(val||'')+'"'+(o.dir?' dir="'+o.dir+'"':'')+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.list?' list="'+o.list+'"':'')+(o.req?' required':'')+(o.dis?' disabled':'')+' autocomplete="off">')+
-  (o.hint?'<span class="um-note">'+o.hint+'</span>':'')+'</div>'; };
+  '<span class="ferr" id="'+id+'Err" hidden></span>'+(o.hint?'<span class="um-note">'+o.hint+'</span>':'')+'</div>'; };
 const uSel = (id, label, opts, val, o) => { o = o||{};
   return '<div class="f'+(o.full?' full':'')+'"><label for="'+id+'">'+label+'</label><select id="'+id+'">'+opts.map(x=>{ const v = Array.isArray(x)?x[0]:x, l = Array.isArray(x)?x[1]:x; return '<option value="'+esc(v)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(l)+'</option>'; }).join('')+'</select></div>'; };
 const uBusy = (btn, on, txt) => { btn.disabled = on; if(on){ btn.dataset.o = btn.innerHTML; btn.textContent = txt||'Saving...'; } else if(btn.dataset.o){ btn.innerHTML = btn.dataset.o; } };
@@ -2227,26 +2231,61 @@ $('umB').addEventListener('click', e=>{
   if(e.target.closest('[data-umdone]')){ uClose(); }
 });
 
+/* ---- validation (the backend checks the same rules again) ---- */
+const U_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const U_TYPO = {'gmial.com':'gmail.com','gmai.com':'gmail.com','gamil.com':'gmail.com','gmail.con':'gmail.com','gmail.co':'gmail.com','gmil.com':'gmail.com','hotmial.com':'hotmail.com','hotmai.com':'hotmail.com','yahooo.com':'yahoo.com','outlok.com':'outlook.com'};
+const U_CC = {Egypt:{cc:'20',loc:/^01[0125]\d{8}$/,ex:'01012345678'},'Saudi Arabia':{cc:'966',loc:/^05\d{8}$/,ex:'0512345678'},UAE:{cc:'971',loc:/^05\d{8}$/,ex:'0512345678'},Kuwait:{cc:'965'},Qatar:{cc:'974'},Bahrain:{cc:'973'},Oman:{cc:'968'},Jordan:{cc:'962'}};
+function uChkName(v){ v = String(v||'').trim().replace(/\s+/g,' ');
+  if(v.length<3) return 'Enter the full name (at least 3 characters).';
+  if(!/\p{L}/u.test(v)) return 'The name needs letters.';
+  if(/[0-9@<>]/.test(v)) return 'Names cannot contain numbers or @.'; return ''; }
+function uChkEmail(v, selfRow){ v = String(v||'').trim().toLowerCase();
+  if(!v) return 'Enter the Google email.';
+  if(!U_EMAIL.test(v)) return 'That email address is not valid. Example: sara@gmail.com';
+  const dom = v.split('@')[1]; if(U_TYPO[dom]) return 'Did you mean '+v.split('@')[0]+'@'+U_TYPO[dom]+'?';
+  const dup = D.trainees.find(x=>String(x.email).toLowerCase()===v && x.row!==selfRow); if(dup) return 'Already in the list: '+dup.name+'.';
+  return ''; }
+function uChkMobile(v, country){ const raw = String(v||'').trim(); if(!raw) return '';
+  if(/[^\d\s+\-().]/.test(raw)) return 'Use digits only. Spaces and dashes are fine.';
+  const c = raw.replace(/[\s\-().]/g,''); const key = Object.keys(U_CC).find(k=>String(country||'').indexOf(k)===0); const cfg = key ? U_CC[key] : null;
+  let d = ''; if(c.charAt(0)==='+') d = c.slice(1); else if(c.slice(0,2)==='00') d = c.slice(2);
+  else if(cfg && cfg.loc && cfg.loc.test(c)) return '';
+  else if(cfg && c.indexOf(cfg.cc)===0) d = c;
+  else return key && cfg.ex ? (key+' numbers look like '+cfg.ex+' or +'+cfg.cc+' ...') : 'Start with + and the country code, for example +'+(cfg?cfg.cc:'20')+' ...';
+  if(!/^\d{8,15}$/.test(d)) return 'The number should have 8 to 15 digits including the country code.';
+  return ''; }
+function uSetErr(id, msg){ const e = $(id+'Err'), i = $(id); if(e){ e.textContent = msg||''; e.hidden = !msg; } if(i) i.classList.toggle('bad', !!msg); return !!msg; }
+function uTopErr(msg){ const el = $('uTop'); if(el){ el.textContent = msg; el.hidden = !msg; el.scrollIntoView && el.scrollIntoView({block:'nearest'}); } }
+
 /* ---- add user ---- */
 const U_COUNTRIES = ['Egypt | مصر','Saudi Arabia | السعودية','UAE | الإمارات','Kuwait | الكويت','Qatar | قطر','Bahrain | البحرين','Oman | عُمان','Jordan | الأردن','Other | دولة أخرى'];
 function uAddForm(){
   const cohorts = (D.cohorts||[]).filter(c=>c && c!==CRASH);
   uOpen('Add user',
-    '<form id="uForm" autocomplete="off"><div class="ug">'+
+    '<form id="uForm" autocomplete="off" novalidate><div class="err" id="uTop" hidden></div><div class="ug" style="margin-top:12px">'+
     uF('uName','Full name *','','text',{req:1,ph:'Sara Ahmed'})+uF('uEmail','Google email *','','email',{dir:'ltr',req:1,ph:'sara@gmail.com',hint:'Used for the private YouTube lectures and the login email.'})+
     uF('uMob','Mobile (WhatsApp)','','tel',{dir:'ltr',ph:'01012345678 or +966 5...'})+uSel('uCty','Country (for the mobile format)',U_COUNTRIES,U_COUNTRIES[0])+
     uF('uCoh','Cohort','','text',{list:'uCohList',ph:'DABI-02 or a company name'})+'<datalist id="uCohList">'+cohorts.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>'+uF('uJob','Job title','')+
     uF('uCmp','Company','')+uSel('uSt','Login status',['Approved','Pending'],'Approved')+
-    uSel('uMon','Access length',[['6','6 months from today'],['3','3 months'],['9','9 months'],['12','12 months'],['0','No limit']],'6')+
+    uSel('uMon','Access length',[['6','6 months from today'],['3','3 months'],['9','9 months'],['12','12 months'],['0','No limit'],['custom','Custom date...']],'6')+
+    '<div class="f" id="uUntilW" hidden><label for="uUntil">Access ends on</label><input id="uUntil" type="date" min="'+ymdF(new Date())+'"><span class="ferr" id="uUntilErr" hidden></span></div>'+
     '<div class="f"><label>&nbsp;</label><label class="chk"><input type="checkbox" id="uMail" checked><span>Email the login to the trainee now</span></label></div></div>'+
     '<p class="um-note" style="margin-top:12px">Approved users get a username and a temporary password at once. They choose their own at the first sign-in. Leave Pending to approve later from the list.</p>'+
     '<div class="um-act"><span class="grow"></span><button class="ctl" type="button" data-umdone="1">Cancel</button><button class="ctl pri" type="submit" id="uGo">Create user</button></div></form>');
-  $('uSt').addEventListener('change', ()=>{ const a = $('uSt').value==='Approved'; $('uMon').disabled = !a; $('uMail').disabled = !a; });
+  const syncAcc = ()=>{ const a = $('uSt').value==='Approved'; $('uMon').disabled = !a; $('uMail').disabled = !a; $('uUntilW').hidden = !(a && $('uMon').value==='custom'); };
+  $('uSt').addEventListener('change', syncAcc); $('uMon').addEventListener('change', ()=>{ syncAcc(); if($('uMon').value==='custom') $('uUntil').focus(); });
+  const vName = ()=>uSetErr('uName', uChkName($('uName').value)), vEmail = ()=>uSetErr('uEmail', uChkEmail($('uEmail').value, 0)), vMob = ()=>uSetErr('uMob', uChkMobile($('uMob').value, $('uCty').value));
+  $('uName').addEventListener('blur', vName); $('uEmail').addEventListener('blur', vEmail); $('uMob').addEventListener('blur', vMob); $('uCty').addEventListener('change', vMob);
   $('uForm').addEventListener('submit', async e=>{
-    e.preventDefault(); const btn = $('uGo'); uBusy(btn, true, 'Creating...');
+    e.preventDefault(); uTopErr('');
+    const bad = [vName(), vEmail(), vMob()];
+    let until = '';
+    if($('uSt').value==='Approved' && $('uMon').value==='custom'){ until = $('uUntil').value; bad.push(uSetErr('uUntil', !until ? 'Pick the date access ends.' : (until < ymdF(new Date()) ? 'The date must be today or later.' : ''))); }
+    if(bad.some(Boolean)){ uTopErr('Fix the highlighted fields, then press Create user.'); const f = $('uForm').querySelector('.bad'); if(f) f.focus(); return; }
+    const btn = $('uGo'); uBusy(btn, true, 'Creating...');
     const r = await api({action:'admin_user_create', token:TOKEN, name:$('uName').value, email:$('uEmail').value, mobile:$('uMob').value, country:$('uCty').value, cohort:$('uCoh').value,
-      job:$('uJob').value, company:$('uCmp').value, status:$('uSt').value, months:Number($('uMon').value), sendEmail:$('uMail').checked && $('uSt').value==='Approved'});
-    if(!r.ok){ uBusy(btn, false); toast(uErr(r)); return; }
+      job:$('uJob').value, company:$('uCmp').value, status:$('uSt').value, months:until?0:Number($('uMon').value), until:until, sendEmail:$('uMail').checked && $('uSt').value==='Approved'});
+    if(!r.ok){ uBusy(btn, false); const m = uErr(r); uTopErr(m); toast(m); return; }
     set(r); uCreds(r, 'User created');
   });
 }
@@ -2278,7 +2317,7 @@ function uManage(row){
   const stBtn = t.status==='Approved' ? '<button class="ctl bad" type="button" data-ust="Suspended">Suspend access</button>' :
     '<button class="ctl" type="button" data-ust="Approved">'+(t.status==='Pending'?'Approve now':'Restore access')+'</button>';
   uOpen(t.name,
-    '<div class="um-sec"><h4>Details</h4><div class="ug">'+
+    '<div class="um-sec"><h4>Details</h4><div class="err" id="uTop" hidden></div><div class="ug" style="margin-top:12px">'+
     uF('mName','Full name',t.name)+uF('mEmail','Google email',t.email,{dir:'ltr',type:'email'})+
     uF('mMob','Mobile (WhatsApp)',t.mobile,{dir:'ltr'})+uF('mUser','Username',t.user||'',{dir:'ltr',dis:!t.user,hint:t.user?'Changing it signs the trainee out. Tell them the new username.':'Created when you approve.'})+
     uF('mCoh','Cohort',t.cohort,{list:'mCohList'})+'<datalist id="mCohList">'+(D.cohorts||[]).filter(c=>c!==CRASH).map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>'+uF('mJob','Job title',t.job)+
@@ -2298,9 +2337,16 @@ function uManage(row){
     const f = {}; Object.keys(map).forEach(k=>{ const v = q(map[k][0]).value.trim(); if(v !== String(map[k][1]||'')) f[k] = v; });
     if(t.user){ const u = q('mUser').value.trim().toLowerCase(); if(u && u !== String(t.user).toLowerCase()) f.username = u; }
     if(!Object.keys(f).length){ toast('Nothing changed'); return; }
+    uTopErr('');
+    const bad = [];
+    if('name' in f) bad.push(uSetErr('mName', uChkName(f.name)));
+    if('email' in f) bad.push(uSetErr('mEmail', uChkEmail(f.email, t.row)));
+    if('mobile' in f) bad.push(uSetErr('mMob', uChkMobile(f.mobile, q('mCty').value)));
+    if('username' in f){ const u = f.username; bad.push(uSetErr('mUser', /^[a-z0-9._-]{3,40}$/.test(u) ? '' : 'Use 3 to 40 letters, digits, dots, dashes or underscores.')); }
+    if(bad.some(Boolean)){ uTopErr('Fix the highlighted fields, then press Save details.'); return; }
     const btn = q('mSave'); uBusy(btn, true);
     const r = await api({action:'admin_user_update', token:TOKEN, row:t.row, email:t.email, fields:f});
-    if(!r.ok){ uBusy(btn, false); toast(uErr(r)); if(r.code==='conflict') load(true); return; }
+    if(!r.ok){ uBusy(btn, false); const m = uErr(r); uTopErr(m); toast(m); if(r.code==='conflict') load(true); return; }
     set(r); toast('Details saved');
     const nt = D.trainees.find(x=>String(x.email).toLowerCase()===String(f.email||t.email).toLowerCase()); if(nt) uManage(nt.row); else uClose();
   });
