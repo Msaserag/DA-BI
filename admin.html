@@ -437,6 +437,35 @@ details.emf summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
 .fb-ed .full{grid-column:1/-1}
 @media(max-width:700px){.fb-ed{grid-template-columns:1fr}}
 .fb-sug{display:inline-flex;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;background:rgba(0,201,167,.15);color:var(--teal-2)}
+
+/* users tab (v2.21.0) */
+#tb .acts{flex-wrap:nowrap}
+#tb td:nth-child(2){white-space:nowrap}
+.um{position:fixed;inset:0;z-index:120;background:rgba(5,10,24,.62);backdrop-filter:blur(4px);display:flex;justify-content:center;align-items:flex-start;padding:6vh 14px 14px;overflow:auto}
+.um[hidden]{display:none}
+.um-box{width:min(720px,100%);background:var(--solid);border:1px solid var(--line-2);border-radius:18px;box-shadow:var(--shadow)}
+.um-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.um-h h3{margin:0;font-size:18px}
+.um-b{padding:18px 20px 20px;display:flex;flex-direction:column;gap:18px}
+.um-sec{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface)}
+.um-sec>h4{margin:0 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.um-sec>p{margin:0 0 10px;font-size:13px;color:var(--ink-3)}
+.um-sec.danger{border-color:rgba(255,122,122,.4)}
+.ug{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ug .f.full{grid-column:1/-1}
+.um-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.um-act .grow{flex:1}
+.ctl.bad{border-color:rgba(255,122,122,.55);color:var(--bad)}
+.ctl.bad:hover{background:rgba(255,122,122,.1)}
+.cred{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--chip-teal);border:1px solid var(--line-2)}
+.cred dt{font-size:12px;color:var(--ink-3);font-weight:800}
+.cred dd{margin:0;font-family:var(--fs-mono);font-size:16px;font-weight:700;word-break:break-all}
+.um-ok{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.um-ok .ico{color:var(--ok);flex:none}
+.um-note{font-size:13px;color:var(--ink-3);margin:0}
+.pill.on{background:var(--chip-teal);color:var(--teal-2)}
+.pill.off{background:rgba(255,122,122,.13);color:var(--bad)}
+@media (max-width:640px){.ug{grid-template-columns:1fr}.um{padding-top:2vh}.cred{grid-template-columns:1fr auto}.cred dt{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -526,22 +555,32 @@ details.emf summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
       </div>
     </div>
 
-    <!-- TRAINEES -->
+    <!-- USERS (trainees + team) -->
     <div class="view" data-view="trainees" hidden>
+      <div class="err" id="uWarn" hidden>The Users tab needs backend v2.21.0. In Apps Script paste the new script, choose Deploy > Manage deployments > pencil > Version: New version > Deploy, run afterUpdate once, then refresh this page.</div>
       <div class="ph">
-        <div><h2>Trainees <span class="muted" id="tbN"></span></h2><p class="sub" id="tbSub">Change Login Status or Access Until right here. Click a row for details.</p></div>
+        <div><h2><span id="uTitle">Trainees</span> <span class="muted" id="tbN"></span></h2><p class="sub" id="tbSub">Change Login Status or Access Until right here. Click a row for details.</p></div>
         <div class="filters">
+          <div class="seg" id="uSeg" role="tablist" aria-label="Users"><button type="button" class="on" data-ut="trainees" role="tab">Trainees</button><button type="button" data-ut="team" id="uSegTeam" role="tab">Team</button></div>
           <input type="search" id="fq" placeholder="Search name, email, username" aria-label="Search trainees">
           <select id="fs" aria-label="Status"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Suspended</option></select>
+          <button class="ctl pri" id="uAdd" type="button"><span id="uAddIco"></span><span id="uAddTxt">Add user</span></button>
         </div>
       </div>
-      <div class="tw"><table>
+      <div id="uTraineesPane"><div class="tw"><table>
         <thead><tr>
           <th data-k="name">Trainee</th><th data-k="cohort">Cohort</th><th data-k="status">Login Status</th><th data-k="pct">Progress</th>
           <th data-k="last">Last sign-in</th><th data-k="logins">Sign-ins</th><th data-k="until">Access until</th><th class="ns">Actions</th>
         </tr></thead>
         <tbody id="tb"></tbody>
-      </table></div>
+      </table></div></div>
+      <div id="uTeamPane" hidden>
+        <p class="cnote" style="background:var(--chip-blue);color:var(--ink-2)">Team members see trainees and send follow-ups only. They cannot approve, change dates, reset passwords or post announcements. Their dashboard password is emailed to them.</p>
+        <div class="tw"><table style="min-width:720px">
+          <thead><tr><th class="ns">Team member</th><th class="ns">Access</th><th class="ns">Daily summary</th><th class="ns">Password</th><th class="ns">Last sign-in</th><th class="ns">Actions</th></tr></thead>
+          <tbody id="uTb"></tbody>
+        </table></div>
+      </div>
     </div>
 
     <!-- CRASH COURSE FOLLOW-UP -->
@@ -791,6 +830,9 @@ details.emf summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
   <div class="ck-box"><div class="ck-in"><span class="ico" data-i="search"></span><input id="ckq" type="search" placeholder="Jump to a page or find a trainee by name, email or username" autocomplete="off" aria-label="Search"></div>
   <div class="ck-list" id="ckl"></div><div class="ck-foot"><span>Up and down to move</span><span>Enter to open</span><span>Esc to close</span></div></div>
 </div>
+<div class="um" id="um" hidden role="dialog" aria-modal="true" aria-labelledby="umT">
+  <div class="um-box"><div class="um-h"><h3 id="umT"></h3><button class="ctl sm" id="umX" type="button" aria-label="Close"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></button></div><div class="um-b" id="umB"></div></div>
+</div>
 <div class="tip" id="tip" hidden></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -844,7 +886,11 @@ const I = {
   menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
   x:'<path d="M6 6l12 12M18 6 6 18"/>',
   panel:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/>',
-  layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'
+  layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  edit:'<path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  trash:'<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16 9.5"/>'
 };
 const ic = k => '<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg></span>';
 function paint(){ document.querySelectorAll('.ico[data-i]').forEach(el=>{ el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+I[el.getAttribute('data-i')]+'</svg>'; }); }
@@ -929,7 +975,7 @@ function applyRole(){
   $('tbSub').textContent = st ? 'View trainees and follow up on WhatsApp. Click a row for details.' : 'Change Login Status or Access Until right here. Click a row for details.';
   if(st && OWNER_ONLY.indexOf(view)>-1) go('overview');
 }
-function set(r){ D = r; $('login').hidden=true; $('app').hidden=false; applyRole(); render(); mAfterSet(); }
+function set(r){ D = r; $('login').hidden=true; $('app').hidden=false; applyRole(); render(); mAfterSet(); uAfterSet(); }
 $('refresh').addEventListener('click',()=>load(true).then(()=>toast('Updated')));
 
 /* ===== navigation: grouped sidebar ===== */
@@ -937,7 +983,7 @@ const NAV = [
   {g:'Overview', c:'#00C9A7', nohead:true, items:[
     ['overview','Overview','dash','Key numbers, who needs attention and how the cohorts are progressing.']]},
   {g:'People', c:'#3AA0FF', items:[
-    ['trainees','Trainees','users','Approve access, set dates and see each trainee in detail. Click a row to expand it.'],
+    ['trainees','Users','users','Add users, reset passwords, edit details, extend or end access, and manage your team. Click a trainee row to expand it.'],
     ['messages','Messages','chat','Follow-up messages ready for WhatsApp, with a log of who you contacted.']]},
   {g:'Learning', c:'#8B6CF6', items:[
     ['lectures','Lectures','book','Share of active trainees who completed each lecture. A sharp drop shows where people stall.'],
@@ -1777,8 +1823,8 @@ function renderTable(){
       '<td><div class="pb" data-tip="'+doneN+' of '+total+' lectures"><i><em style="width:'+Math.round(t.pct*100)+'%"></em></i><span>'+pctTxt(t.pct)+'</span></div></td>'+
       '<td>'+rel(t.last)+'</td><td class="n">'+(t.logins||0)+'</td>'+
       '<td>'+(isStaff() ? esc(t.until||'–') : '<input class="date" type="date" value="'+esc(t.until)+'" data-set="until" data-row="'+t.row+'" aria-label="Access until for '+esc(t.name)+'">')+'</td>'+
-      '<td><div class="acts">'+(t.mobile?'<a class="ctl sm wa" href="'+waUrl(t.mobile)+'"'+waTgt(waUrl(t.mobile))+'>'+ic('chat')+'Chat</a>':'')+
-      (t.loginWa?'<a class="ctl sm" href="'+t.loginWa+'" target="_blank" rel="noopener" title="Open WhatsApp with the login message">'+ic('key')+'Send login</a><button class="ctl sm" type="button" data-copylogin="'+t.row+'" title="Copy the login message to paste in WhatsApp yourself">'+ic('copy')+'Copy login</button>':(t.pwSet?'<span style="font-size:12px;opacity:.7" title="The trainee chose their own password. It is stored as a hash and cannot be seen.">Own password set</span>':''))+'</div></td></tr>';
+      '<td><div class="acts">'+(isStaff()?'':'<button class="ctl sm" type="button" data-umanage="'+t.row+'">'+ic('edit')+'Manage</button>'+(t.user && t.cohort!==CRASH ? '<button class="ctl sm" type="button" data-ureset="'+t.row+'" title="Reset password" aria-label="Reset password">'+ic('key')+'</button>' : ''))+(t.mobile?'<a class="ctl sm wa" href="'+waUrl(t.mobile)+'"'+waTgt(waUrl(t.mobile))+' title="Chat on WhatsApp" aria-label="Chat on WhatsApp">'+ic('chat')+'</a>':'')+
+      (t.loginWa?'<a class="ctl sm" href="'+t.loginWa+'" target="_blank" rel="noopener" title="Open WhatsApp with the login message">'+ic('key')+'</a><button class="ctl sm" type="button" data-copylogin="'+t.row+'" title="Copy the login message to paste in WhatsApp yourself">'+ic('copy')+'</button>':(t.pwSet?'<span style="font-size:12px;opacity:.7" title="The trainee chose their own password. It is stored as a hash and cannot be seen.">Own password set</span>':''))+'</div></td></tr>';
     const det = openRows.has(t.row) ? '<tr class="det"><td colspan="8"><dl>'+
       [['Job title',t.job],['Company',t.company],['Country',t.country],['Excel level',t.excel],['Windows + Office',t.laptop],['Mobile',t.mobile],['Registered',(t.submitted||'').replace('T',' ')],['Lectures done',doneN+' of '+total]]
       .map(x=>'<div><dt>'+x[0]+'</dt><dd>'+esc(x[1]||'–')+'</dd></div>').join('')+'</dl><div class="lessons">'+
@@ -2126,6 +2172,213 @@ document.addEventListener('pointermove',e=>{ if(!tip.hidden){ tip.style.left=Mat
 /* boot */
 syncFilterUI(); go('overview');
 if(TOKEN) load();
+
+/* ===== USERS tab (v2.21.0): create, edit, reset password, extend, delete; team members. Owner only. ===== */
+Object.assign(ERR, {duplicate:'That email is already in the list.', bad_input:'Check the name and email, then try again.', bad_mobile:'The mobile number looks too short.',
+  bad_username:'Usernames use 3 to 40 letters, digits, dots, dashes or underscores.', username_taken:'That username is already taken.',
+  not_approved:'Approve this trainee first. Approving creates the login.', campaign_user:'Crash course users sign in without a password reset here.',
+  confirm_mismatch:'The email you typed does not match.', inactive:'Make this team member active first.'});
+const U = {tab:'trainees', staff:null};
+const uVn = v => String(v||'0').split('.').reduce((a,x)=>a*1000+(+x||0),0);
+const uReady = () => !!(D && uVn(D.version) >= uVn('2.21.0'));
+const uErr = r => (r.code==='bad_request' && !uReady()) ? 'Update the backend to v2.21.0 first (see the note at the top of this page).' : (ERR[r.code]||ERR.server_error);
+const uById = row => D.trainees.find(x=>x.row===row);
+function uAfterSet(){
+  const st = isStaff();
+  $('uWarn').hidden = st || uReady();
+  $('uAdd').hidden = st; $('uSegTeam').hidden = st; $('uSeg').hidden = st;
+  if(st && U.tab==='team') uTab('trainees');
+  $('uAddIco').innerHTML = ic('plus');
+}
+function uOpen(title, html){ $('umT').textContent = title; $('umB').innerHTML = html; $('um').hidden = false; document.body.style.overflow = 'hidden';
+  setTimeout(()=>{ const f = $('umB').querySelector('input:not([type=checkbox]):not([disabled]),select'); if(f) f.focus(); }, 40); }
+function uClose(){ $('um').hidden = true; $('umB').innerHTML = ''; document.body.style.overflow = ''; }
+$('umX').addEventListener('click', uClose);
+$('um').addEventListener('mousedown', e=>{ if(e.target===$('um')) uClose(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !$('um').hidden){ e.stopPropagation(); uClose(); } }, true);
+
+const uF = (id, label, val, o) => { o = o||{};
+  return '<div class="f'+(o.full?' full':'')+'"><label for="'+id+'">'+label+'</label>'+
+  (o.area ? '<textarea id="'+id+'" rows="2"'+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+'>'+esc(val||'')+'</textarea>'
+          : '<input id="'+id+'" type="'+(o.type||'text')+'" value="'+esc(val||'')+'"'+(o.dir?' dir="'+o.dir+'"':'')+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.list?' list="'+o.list+'"':'')+(o.req?' required':'')+(o.dis?' disabled':'')+' autocomplete="off">')+
+  (o.hint?'<span class="um-note">'+o.hint+'</span>':'')+'</div>'; };
+const uSel = (id, label, opts, val, o) => { o = o||{};
+  return '<div class="f'+(o.full?' full':'')+'"><label for="'+id+'">'+label+'</label><select id="'+id+'">'+opts.map(x=>{ const v = Array.isArray(x)?x[0]:x, l = Array.isArray(x)?x[1]:x; return '<option value="'+esc(v)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(l)+'</option>'; }).join('')+'</select></div>'; };
+const uBusy = (btn, on, txt) => { btn.disabled = on; if(on){ btn.dataset.o = btn.innerHTML; btn.textContent = txt||'Saving...'; } else if(btn.dataset.o){ btn.innerHTML = btn.dataset.o; } };
+async function uCopy(txt, msg){ try{ await navigator.clipboard.writeText(txt); toast(msg||'Copied'); }catch(e){ toast('Copy blocked by the browser. Select the text and copy it yourself.'); } }
+const uMsgText = u => { try{ return new URL(u).searchParams.get('text')||''; }catch(e){ return ''; } };
+
+/* credentials card, shown once after a create or a reset */
+function uCreds(r, headline){
+  const c = r.created || {}, has = !!c.password;
+  const wa = c.loginWa ? waUrl(String((c.loginWa.match(/wa\.me\/(\d+)/)||[])[1]||''), uMsgText(c.loginWa)) : '';
+  const mail = r.emailed ? 'The login was emailed to '+esc(c.email)+'.' : (r.emailFailed ? 'The email could not be sent (daily quota?). Send the login on WhatsApp instead.' : 'No email was sent. Send the login on WhatsApp or copy it below.');
+  uOpen(headline,
+    '<div class="um-ok">'+ic('check')+'<div><b>'+esc(c.name||'')+'</b> · '+esc(c.email||'')+'<br>'+(has ? mail : 'Created as Pending. Set Login Status to Approved to create the login.')+'</div></div>'+
+    (has ? '<dl class="cred"><dt>Username</dt><dd>'+esc(c.user)+'</dd><button class="ctl sm" type="button" data-cp="'+esc(c.user)+'">'+ic('copy')+'Copy</button>'+
+      '<dt>Temporary password</dt><dd>'+esc(c.password)+'</dd><button class="ctl sm" type="button" data-cp="'+esc(c.password)+'">'+ic('copy')+'Copy</button></dl>'+
+      '<p class="um-note">Shown once. The trainee chooses a personal password at the first sign-in and nobody can read it afterward. Access until: '+esc(c.until||'no limit')+'.</p>' : '')+
+    '<div class="um-act">'+(has ? '<button class="ctl" type="button" data-cpmsg="1">'+ic('copy')+'Copy login message</button>'+(wa?'<a class="ctl wa" href="'+wa+'"'+waTgt(wa)+'>'+ic('chat')+'Send on WhatsApp</a>':'') : '')+'<span class="grow"></span><button class="ctl pri" type="button" data-umdone="1">Done</button></div>');
+  $('umB').dataset.msg = has ? uMsgText(c.loginWa) : '';
+}
+$('umB').addEventListener('click', e=>{
+  const cp = e.target.closest('[data-cp]'); if(cp){ uCopy(cp.dataset.cp, 'Copied'); return; }
+  if(e.target.closest('[data-cpmsg]')){ uCopy($('umB').dataset.msg||'', 'Login message copied. Paste it in WhatsApp.'); return; }
+  if(e.target.closest('[data-umdone]')){ uClose(); }
+});
+
+/* ---- add user ---- */
+const U_COUNTRIES = ['Egypt | مصر','Saudi Arabia | السعودية','UAE | الإمارات','Kuwait | الكويت','Qatar | قطر','Bahrain | البحرين','Oman | عُمان','Jordan | الأردن','Other | دولة أخرى'];
+function uAddForm(){
+  const cohorts = (D.cohorts||[]).filter(c=>c && c!==CRASH);
+  uOpen('Add user',
+    '<form id="uForm" autocomplete="off"><div class="ug">'+
+    uF('uName','Full name *','','text',{req:1,ph:'Sara Ahmed'})+uF('uEmail','Google email *','','email',{dir:'ltr',req:1,ph:'sara@gmail.com',hint:'Used for the private YouTube lectures and the login email.'})+
+    uF('uMob','Mobile (WhatsApp)','','tel',{dir:'ltr',ph:'01012345678 or +966 5...'})+uSel('uCty','Country (for the mobile format)',U_COUNTRIES,U_COUNTRIES[0])+
+    uF('uCoh','Cohort','','text',{list:'uCohList',ph:'DABI-02 or a company name'})+'<datalist id="uCohList">'+cohorts.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>'+uF('uJob','Job title','')+
+    uF('uCmp','Company','')+uSel('uSt','Login status',['Approved','Pending'],'Approved')+
+    uSel('uMon','Access length',[['6','6 months from today'],['3','3 months'],['9','9 months'],['12','12 months'],['0','No limit']],'6')+
+    '<div class="f"><label>&nbsp;</label><label class="chk"><input type="checkbox" id="uMail" checked><span>Email the login to the trainee now</span></label></div></div>'+
+    '<p class="um-note" style="margin-top:12px">Approved users get a username and a temporary password at once. They choose their own at the first sign-in. Leave Pending to approve later from the list.</p>'+
+    '<div class="um-act"><span class="grow"></span><button class="ctl" type="button" data-umdone="1">Cancel</button><button class="ctl pri" type="submit" id="uGo">Create user</button></div></form>');
+  $('uSt').addEventListener('change', ()=>{ const a = $('uSt').value==='Approved'; $('uMon').disabled = !a; $('uMail').disabled = !a; });
+  $('uForm').addEventListener('submit', async e=>{
+    e.preventDefault(); const btn = $('uGo'); uBusy(btn, true, 'Creating...');
+    const r = await api({action:'admin_user_create', token:TOKEN, name:$('uName').value, email:$('uEmail').value, mobile:$('uMob').value, country:$('uCty').value, cohort:$('uCoh').value,
+      job:$('uJob').value, company:$('uCmp').value, status:$('uSt').value, months:Number($('uMon').value), sendEmail:$('uMail').checked && $('uSt').value==='Approved'});
+    if(!r.ok){ uBusy(btn, false); toast(uErr(r)); return; }
+    set(r); uCreds(r, 'User created');
+  });
+}
+
+/* ---- reset password ---- */
+function uResetPanel(t){
+  const approved = t.status==='Approved';
+  return '<p class="um-note">This creates a new temporary password for <b>'+esc(t.name)+'</b> ('+esc(t.user)+'), signs them out on every device and lifts any sign-in lock. They choose a personal password again at the next sign-in.</p>'+
+    '<div class="um-act"><label class="chk"><input type="checkbox" id="uRmail"'+(approved?' checked':' disabled')+'><span>Email the new password to the trainee</span></label><span class="grow"></span>'+
+    '<button class="ctl pri" type="button" data-ugo-reset="'+t.row+'">'+ic('key')+'Reset password</button></div>'+(approved?'':'<p class="um-note">Email is available for Approved trainees only.</p>');
+}
+function uResetOpen(row){
+  const t = uById(row); if(!t) return;
+  uOpen('Reset password', uResetPanel(t));
+}
+$('umB').addEventListener('click', async e=>{
+  const b = e.target.closest('[data-ugo-reset]'); if(!b) return;
+  const t = uById(Number(b.dataset.ugoReset)); if(!t) return;
+  uBusy(b, true, 'Resetting...');
+  const r = await api({action:'admin_user_reset', token:TOKEN, row:t.row, email:t.email, sendEmail: !!($('uRmail') && $('uRmail').checked)});
+  if(!r.ok){ uBusy(b, false); toast(uErr(r)); if(r.code==='conflict') load(true); return; }
+  set(r); uCreds(r, 'New password ready');
+});
+
+/* ---- manage one trainee: details, access, password, delete ---- */
+function uManage(row){
+  const t = uById(row); if(!t) return;
+  const until = t.until ? t.until : 'no limit', crash = t.cohort===CRASH;
+  const stBtn = t.status==='Approved' ? '<button class="ctl bad" type="button" data-ust="Suspended">Suspend access</button>' :
+    '<button class="ctl" type="button" data-ust="Approved">'+(t.status==='Pending'?'Approve now':'Restore access')+'</button>';
+  uOpen(t.name,
+    '<div class="um-sec"><h4>Details</h4><div class="ug">'+
+    uF('mName','Full name',t.name)+uF('mEmail','Google email',t.email,{dir:'ltr',type:'email'})+
+    uF('mMob','Mobile (WhatsApp)',t.mobile,{dir:'ltr'})+uF('mUser','Username',t.user||'',{dir:'ltr',dis:!t.user,hint:t.user?'Changing it signs the trainee out. Tell them the new username.':'Created when you approve.'})+
+    uF('mCoh','Cohort',t.cohort,{list:'mCohList'})+'<datalist id="mCohList">'+(D.cohorts||[]).filter(c=>c!==CRASH).map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>'+uF('mJob','Job title',t.job)+
+    uF('mCmp','Company',t.company)+uF('mCty','Country',t.country)+uF('mNotes','Notes',t.notes,{area:1,full:1})+
+    '</div><div class="um-act"><span class="grow"></span><button class="ctl pri" type="button" id="mSave">Save details</button></div></div>'+
+    '<div class="um-sec"><h4>Access</h4><p>Status: <span class="pill '+(t.status==='Approved'?'on':(t.status==='Suspended'?'off':''))+'">'+esc(t.status)+'</span> &nbsp; Access until: <b>'+esc(until)+'</b>'+(t.state==='expired'?' (expired)':'')+'</p>'+
+    '<div class="um-act" style="margin-top:0">'+[1,3,6,12].map(m=>'<button class="ctl sm" type="button" data-uext="'+m+'">+'+m+' month'+(m>1?'s':'')+'</button>').join('')+'<span class="grow"></span>'+stBtn+'</div>'+
+    '<p class="um-note" style="margin-top:8px">Extending adds months to the current end date, or to today if access already ended.</p></div>'+
+    '<div class="um-sec"><h4>Password</h4>'+(crash ? '<p>Crash course users do not have a password to reset here.</p>' : (t.user ? '<div id="mReset"><div class="um-act" style="margin-top:0"><button class="ctl" type="button" id="mResetBtn">'+ic('key')+'Reset password</button></div></div>' : '<p>Approve this trainee first. Approving creates the username and password.</p>'))+'</div>'+
+    '<div class="um-sec danger"><h4>Delete user</h4><p>Removes this person from the Trainees sheet. Their survey and viewing history stay in their own sheets. This cannot be undone. Suspend instead if you may need them later.</p>'+
+    '<div class="um-act" style="margin-top:0"><input id="mDel" type="email" dir="ltr" placeholder="Type '+esc(t.email)+' to confirm" style="flex:1;min-width:220px;height:36px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);padding:0 10px" autocomplete="off"><button class="ctl bad" type="button" id="mDelBtn" disabled>'+ic('trash')+'Delete</button></div></div>');
+  const q = id => $(id);
+  q('mDel').addEventListener('input', ()=>{ q('mDelBtn').disabled = q('mDel').value.trim().toLowerCase() !== String(t.email).toLowerCase(); });
+  const rb = q('mResetBtn'); if(rb) rb.addEventListener('click', ()=>{ q('mReset').innerHTML = uResetPanel(t); });
+  q('mSave').addEventListener('click', async ()=>{
+    const map = {name:['mName',t.name],email:['mEmail',t.email],mobile:['mMob',t.mobile],cohort:['mCoh',t.cohort],job:['mJob',t.job],company:['mCmp',t.company],country:['mCty',t.country],notes:['mNotes',t.notes]};
+    const f = {}; Object.keys(map).forEach(k=>{ const v = q(map[k][0]).value.trim(); if(v !== String(map[k][1]||'')) f[k] = v; });
+    if(t.user){ const u = q('mUser').value.trim().toLowerCase(); if(u && u !== String(t.user).toLowerCase()) f.username = u; }
+    if(!Object.keys(f).length){ toast('Nothing changed'); return; }
+    const btn = q('mSave'); uBusy(btn, true);
+    const r = await api({action:'admin_user_update', token:TOKEN, row:t.row, email:t.email, fields:f});
+    if(!r.ok){ uBusy(btn, false); toast(uErr(r)); if(r.code==='conflict') load(true); return; }
+    set(r); toast('Details saved');
+    const nt = D.trainees.find(x=>String(x.email).toLowerCase()===String(f.email||t.email).toLowerCase()); if(nt) uManage(nt.row); else uClose();
+  });
+  q('umB').querySelectorAll('[data-uext]').forEach(b=>b.addEventListener('click', async ()=>{
+    b.disabled = true;
+    const r = await api({action:'admin_user_update', token:TOKEN, row:t.row, email:t.email, fields:{}, extend:Number(b.dataset.uext)});
+    if(!r.ok){ b.disabled = false; toast(uErr(r)); return; }
+    set(r); toast('Access extended'); uManage(t.row);
+  }));
+  q('umB').querySelectorAll('[data-ust]').forEach(b=>b.addEventListener('click', async ()=>{
+    b.disabled = true; await setField(t.row, 'status', b.dataset.ust); uManage(t.row);
+  }));
+  q('mDelBtn').addEventListener('click', async ()=>{
+    const btn = q('mDelBtn'); uBusy(btn, true, 'Deleting...');
+    const r = await api({action:'admin_user_delete', token:TOKEN, row:t.row, email:t.email, confirm:q('mDel').value});
+    if(!r.ok){ uBusy(btn, false); toast(uErr(r)); if(r.code==='conflict') load(true); return; }
+    set(r); uClose(); toast(t.name+' was deleted');
+  });
+}
+$('tb').addEventListener('click', e=>{
+  const m = e.target.closest('[data-umanage]'); if(m){ uManage(Number(m.dataset.umanage)); return; }
+  const r = e.target.closest('[data-ureset]'); if(r){ uResetOpen(Number(r.dataset.ureset)); }
+});
+
+/* ---- team (Staff tab of the sheet) ---- */
+function uTab(k){
+  U.tab = k;
+  document.querySelectorAll('#uSeg button').forEach(b=>b.classList.toggle('on', b.dataset.ut===k));
+  const team = k==='team';
+  $('uTraineesPane').hidden = team; $('uTeamPane').hidden = !team;
+  $('fq').hidden = team; $('fs').hidden = team;
+  $('uTitle').textContent = team ? 'Team' : 'Trainees'; $('tbN').hidden = team;
+  $('uAddTxt').textContent = team ? 'Add team member' : 'Add user';
+  $('tbSub').textContent = team ? 'People who can sign in to this dashboard to follow up with trainees.' : 'Change Login Status or Access Until right here, or open Manage for everything else. Click a row for details.';
+  if(team) uTeamLoad(); else renderTable();
+}
+document.querySelectorAll('#uSeg button').forEach(b=>b.addEventListener('click', ()=>uTab(b.dataset.ut)));
+async function uTeamLoad(){
+  $('uTb').innerHTML = '<tr><td colspan="6" class="empty">Loading...</td></tr>';
+  const r = await api({action:'admin_staff_data', token:TOKEN});
+  if(!r.ok){ U.staff = null; $('uTb').innerHTML = '<tr><td colspan="6" class="empty">'+esc(uErr(r))+'</td></tr>'; return; }
+  U.staff = r.staff; uTeamRender();
+}
+function uTeamRender(){
+  const L = U.staff || [];
+  $('uTb').innerHTML = L.length ? L.map(m=>'<tr><td class="nm"><b>'+esc(m.name)+'</b><small>'+esc(m.email)+'</small></td>'+
+    '<td><span class="pill '+(m.active?'on':'off')+'">'+(m.active?'ACTIVE':'OFF')+'</span></td><td>'+(m.summary?'Yes':'No')+'</td>'+
+    '<td>'+(m.hasPw?'Issued':'<span class="muted">Not issued</span>')+'</td><td>'+rel(m.last)+'</td>'+
+    '<td><div class="acts"><button class="ctl sm" type="button" data-sedit="'+m.row+'">'+ic('edit')+'Edit</button>'+(m.active?'<button class="ctl sm" type="button" data-sreset="'+m.row+'">'+ic('key')+'New password</button>':'')+'</div></td></tr>').join('')
+    : '<tr><td colspan="6" class="empty">No team members yet. Add one and a dashboard password is emailed to them.</td></tr>';
+}
+function uStaffForm(m){
+  const edit = !!m; m = m || {name:'',email:'',active:true,summary:false};
+  uOpen(edit ? 'Edit team member' : 'Add team member',
+    '<form id="sForm" autocomplete="off"><div class="ug">'+uF('sName','Name *',m.name,{req:1})+uF('sEmail','Email *',m.email,{dir:'ltr',type:'email',req:1,hint:edit?'Changing the email issues a new password to the new address.':'The dashboard password is emailed here.'})+
+    uSel('sAct','Access',[['Yes','Active'],['No','Off (cannot sign in)']],m.active?'Yes':'No')+
+    '<div class="f"><label>&nbsp;</label><label class="chk"><input type="checkbox" id="sSum"'+(m.summary?' checked':'')+'><span>Send the daily summary email</span></label></div></div>'+
+    '<div class="um-act"><span class="grow"></span><button class="ctl" type="button" data-umdone="1">Cancel</button><button class="ctl pri" type="submit" id="sGo">'+(edit?'Save':'Add and email password')+'</button></div></form>');
+  $('sForm').addEventListener('submit', async e=>{
+    e.preventDefault(); const btn = $('sGo'); uBusy(btn, true);
+    const r = await api({action:'admin_staff_save', token:TOKEN, row:edit?m.row:0, name:$('sName').value, email:$('sEmail').value, active:$('sAct').value==='Yes', summary:$('sSum').checked});
+    if(!r.ok){ uBusy(btn, false); toast(uErr(r)); return; }
+    U.staff = r.staff; uTeamRender(); uClose(); toast(edit ? 'Saved' : 'Team member added. Their password was emailed.');
+  });
+}
+$('uTb').addEventListener('click', e=>{
+  const ed = e.target.closest('[data-sedit]'); if(ed){ uStaffForm((U.staff||[]).find(x=>x.row===Number(ed.dataset.sedit))); return; }
+  const rs = e.target.closest('[data-sreset]'); if(!rs) return;
+  const m = (U.staff||[]).find(x=>x.row===Number(rs.dataset.sreset)); if(!m) return;
+  uOpen('New dashboard password', '<p class="um-note">A new password is emailed to <b>'+esc(m.name)+'</b> ('+esc(m.email)+'). Their current password and sessions stop working.</p><div class="um-act"><span class="grow"></span><button class="ctl" type="button" data-umdone="1">Cancel</button><button class="ctl pri" type="button" id="sRs">'+ic('key')+'Email new password</button></div>');
+  $('sRs').addEventListener('click', async ()=>{
+    const btn = $('sRs'); uBusy(btn, true, 'Sending...');
+    const r = await api({action:'admin_staff_reset', token:TOKEN, row:m.row, email:m.email});
+    if(!r.ok){ uBusy(btn, false); toast(uErr(r)); return; }
+    U.staff = r.staff; uTeamRender(); uClose(); toast('New password emailed to '+m.name);
+  });
+});
+$('uAdd').addEventListener('click', ()=>{ if(!uReady()){ toast(uErr({code:'bad_request'})); return; } if(U.tab==='team') uStaffForm(null); else uAddForm(); });
 })();
 </script>
 
