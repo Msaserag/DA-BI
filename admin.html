@@ -740,7 +740,7 @@ details.emf summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--in
       <div class="panel" style="margin-top:16px">
         <div class="ph"><div><h2>Trainee feedback <span class="muted" id="fbN"></span></h2><p class="sub">Nothing appears on the website until you press <b>Show on site</b>. Only responses where the trainee ticked "OK to publish" can be shown. Edit the name, role and quote first if you want.</p></div>
           <div class="cbar"><div class="f"><select id="fbF" aria-label="Filter">
-            <option value="ready">Ready to review (OK to publish)</option><option value="site">Showing on the site</option><option value="attn">Needs attention (low score)</option><option value="nocons">Did not allow publishing</option><option value="all">All responses</option></select></div>
+            <option value="ready">Ready to review (OK to publish)</option><option value="site">Showing on the site</option><option value="attn">Needs attention (low score)</option><option value="nocons">Did not allow publishing</option><option value="final">End-of-training survey</option><option value="all">All responses</option></select></div>
             <a class="ctl" href="index.html#voices" target="_blank" rel="noopener">View on site</a></div></div>
         <div id="fbWarn"></div>
         <div class="fb-list" id="fbList"></div>
@@ -1530,11 +1530,11 @@ function fKpis(){
 function fCard(e){
   const nm = e.name || e.email;
   return '<div class="fb-card'+(e.show?' on':'')+'" data-id="'+e.id+'" data-email="'+esc(e.email)+'">'+
-    '<div class="fb-head"><div><b>'+esc(nm)+'</b><small>'+esc(e.cohort||'')+' · '+esc(String(e.at).slice(0,10))+' · '+esc(e.lang||'')+' · '+(e.pct===''||e.pct==null?'':esc(e.pct)+'% done')+'</small></div>'+
+    '<div class="fb-head"><div><b>'+esc(nm)+'</b>'+(e.round==='final'?' <span class="pill" style="background:rgba(0,201,167,.15);color:var(--teal-2)">End of training</span>':'')+'<small>'+esc(e.cohort||'')+' · '+esc(String(e.at).slice(0,10))+' · '+esc(e.lang||'')+' · '+(e.pct===''||e.pct==null?'':esc(e.pct)+'% done')+'</small></div>'+
     '<div>'+(e.show?'<span class="tag t-ok" style="background:rgba(0,201,167,.15);color:var(--teal-2)">On the site</span>':fSug(e)?'<span class="fb-sug">Suggested</span>':'')+
       (e.publish?'':' <span class="pill" style="background:rgba(255,122,122,.13);color:var(--bad)">Did not allow publishing</span>')+'</div></div>'+
-    '<div class="fb-sc"><span>Training <i>'+fStars(e.training)+'</i></span><span>Content <em>'+esc(e.content)+'</em></span><span>Live <em>'+esc(e.live)+'</em></span><span>Portal <em>'+esc(e.platform)+'</em></span><span>Videos <em>'+esc(e.video)+'</em></span><span>Recommend <em>'+esc(e.nps)+'/10</em></span></div>'+
-    '<div class="fb-tx"><div><span>LIKED MOST</span>'+(esc(e.liked)||'<i class="muted">No comment</i>')+'</div><div><span>TO IMPROVE (private)</span>'+(esc(e.improve)||'<i class="muted">No comment</i>')+'</div></div>'+
+    '<div class="fb-sc"><span>Training <i>'+fStars(e.training)+'</i></span>'+(e.round==='final' ? [['Trainer',e.trainer],['Useful at work',e.content],['Live',e.live],['Portal',e.platform],['Excel confidence',e.cexcel],['Power BI confidence',e.cpbi],['AI confidence',e.cai],['Pace',e.pace],['Applied at work',e.applied]] : [['Content',e.content],['Live',e.live],['Portal',e.platform],['Videos',e.video]]).map(x=>'<span>'+x[0]+' <em>'+esc(x[1])+'</em></span>').join('')+'<span>Recommend <em>'+esc(e.nps)+'/10</em></span></div>'+
+    '<div class="fb-tx"><div><span>'+(e.round==='final'?'BIGGEST BENEFIT':'LIKED MOST')+'</span>'+(esc(e.liked)||'<i class="muted">No comment</i>')+'</div><div><span>TO IMPROVE (private)</span>'+(esc(e.improve)||'<i class="muted">No comment</i>')+'</div>'+(e.next?'<div><span>WANTS TO LEARN NEXT (private)</span>'+esc(e.next)+'</div>':'')+'</div>'+
     (e.publish?'<div class="fb-ed"><div class="f"><label>Shown name</label><input class="fb-d" maxlength="60" value="'+esc(e.display)+'"></div>'+
       '<div class="f"><label>Role / company (optional)</label><input class="fb-r" maxlength="120" value="'+esc(e.role)+'"></div>'+
       '<div class="f full"><label>Quote shown on the site</label><textarea class="fb-q" maxlength="400" dir="auto">'+esc(e.quote)+'</textarea></div></div>'+
@@ -1547,7 +1547,7 @@ function fRender(){
   $('fbWarn').innerHTML = FB.off ? '<div class="err">The feedback review needs backend v2.12.0. Paste the new script in Apps Script, deploy a new version, then run afterUpdate once.</div>' : '';
   fKpis();
   const f = $('fbF').value;
-  const list = FB.rows.filter(fScope).filter(e=>f==='all' || (f==='ready'&&e.publish&&!e.show) || (f==='site'&&e.show) || (f==='attn'&&(Number(e.training)<=3||Number(e.nps)<=6)) || (f==='nocons'&&!e.publish));
+  const list = FB.rows.filter(fScope).filter(e=>f==='all' || (f==='ready'&&e.publish&&!e.show) || (f==='site'&&e.show) || (f==='attn'&&(Number(e.training)<=3||Number(e.nps)<=6)) || (f==='nocons'&&!e.publish) || (f==='final'&&e.round==='final'));
   $('fbN').textContent = '('+list.length+')';
   $('fbList').innerHTML = list.length ? list.map(fCard).join('') : '<div class="empty">'+(FB.rows.length?'Nothing in this view.':'No responses yet. They appear here as trainees submit the survey.')+'</div>';
 }
