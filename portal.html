@@ -468,6 +468,29 @@ body:has(#svModal:not([hidden])) [data-serag-chat]{display:none!important}
 .lesson.locked{opacity:.78}.lesson.locked .lt{color:var(--ink-2)}
 .watch.lockbtn{border-color:rgba(255,184,0,.5);color:var(--gold)}
 .lv.off{opacity:.78}.watch.off{pointer-events:none;cursor:default;user-select:none}.watch.off:hover{transform:none;filter:none}
+/* ===== dashboard tiles ===== */
+.dash{margin-top:-16px}
+.dash .panel{min-width:0}
+.ds-big{margin:0 0 18px;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;line-height:1}
+.ds-big > .n{font-size:46px;font-weight:700}
+.ds-big small{font-size:14.5px;font-weight:700;color:var(--ink-3)}
+.ds-seg{display:flex;gap:3px;height:12px;border-radius:99px;background:var(--line-2);overflow:hidden}
+.ds-seg i{display:block;border-radius:99px;transition:width .5s}
+.ds-seg i,.ds-key i{background:var(--blue-2)}
+.ds-seg .s2,.ds-key .s2{background:var(--teal)}
+.ds-seg .s3,.ds-key .s3{background:var(--gold)}
+.ds-key{list-style:none;display:flex;flex-wrap:wrap;gap:8px 20px;margin:14px 0 0;padding:0;font-size:13px;font-weight:700;color:var(--ink-2)}
+.ds-key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:7px}
+.ds-key b{color:var(--ink);margin-inline-start:4px}
+.ds-week{list-style:none;margin:0;padding:0;display:flex;gap:8px;align-items:flex-end;height:126px}
+.ds-week li{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink-3)}
+.ds-week i{display:block;width:min(100%,30px);border-radius:10px;background:var(--line-2)}
+.ds-week li:has(b:not(:empty)) i{background:linear-gradient(180deg,var(--teal),var(--blue))}
+.ds-week b{font-size:13px;color:var(--ink);line-height:1.2}
+.ds-week .today{color:var(--ink)}
+.ds-week .today span{text-decoration:underline;text-decoration-color:var(--teal);text-decoration-thickness:2px;text-underline-offset:4px}
+.ds-none{margin:10px 0 0;font-size:13px;color:var(--ink-3)}
+@media (max-width:640px){.ds-week li{font-size:10px}}
 </style>
 </head>
 <body>
@@ -589,6 +612,11 @@ body:has(#svModal:not([hidden])) [data-serag-chat]{display:none!important}
       <div class="panel"><h3><span class="ico" data-i="info"></span><span class="ar">قبل أن تبدأ</span><span class="en">Before you start</span></h3>
         <div class="note"><span class="ico" data-i="key"></span><span id="privNote"></span></div>
       </div>
+    </div>
+
+    <div class="grid2 dash" id="dash" hidden>
+      <div class="panel" id="timePanel"></div>
+      <div class="panel" id="weekPanel"></div>
     </div>
 
     <div class="grid2 gm" id="game">
@@ -1136,7 +1164,7 @@ function tourSteps(){
     {sel:'#bell', ar:['الإعلانات','أي تحديث أو موعد جديد من المدرب هيظهر هنا، والنقطة الحمراء معناها فيه جديد.'], en:['Announcements','New updates and dates from your trainer land here. A badge means something is new.']},
     {sel:'.top .langBtn', ar:['اللغة والمظهر','بدّل بين العربي والإنجليزي، وبين المظهر الفاتح والداكن في أي وقت. وكمان تقدر تغيّر كلمة المرور من زر كلمة المرور.'], en:['Language and theme','Switch between Arabic and English, and light or dark, any time. You can also change your password from the Password button.']},
     {sel:'#support', ar:['محتاج مساعدة؟','اضغط هنا للتواصل مع الدعم على واتساب في أي وقت.'], en:['Need help?','Tap here to message support on WhatsApp any time.']},
-    {mid:true, ar:['جاهز تبدأ','تقدر تعيد الجولة في أي وقت من زر «جولة» في الأعلى. بالتوفيق في رحلتك!'], en:['You are all set','Replay this tour any time from the Tour button at the top. Good luck on your journey!']}
+    {mid:true, ar:['جاهز تبدأ','تقدر تعيد الجولة في أي وقت من زر «جولة». بالتوفيق في رحلتك!'], en:['You are all set','Replay this tour any time from the Tour button. Good luck on your journey!']}
   ];
   return all.filter(st=>!st.skipIf && (st.mid || document.querySelector(st.sel)));
 }
@@ -1519,7 +1547,27 @@ function paintProgress(){
   $('nextPanel').innerHTML = '<h3>'+ic('target')+t('next')+'</h3>' + (nx
     ? '<p class="tt">'+esc(lessonTitle(nx.x, nx.s))+'</p><p class="meta"><span class="n">'+esc(nx.s.no)+'</span> · '+esc(L(nx.s))+'</p>'+lessonBtn(nx.x,'big')
     : '<p class="tt">'+(avail.length ? t('allDone') : t('nothing'))+'</p><p class="meta">'+(avail.length ? t('allDoneP') : '')+'</p>');
-  paintGame(avail);
+  paintGame(avail); paintDash(avail);
+}
+/* ---------- dashboard tiles: study time per chapter, lectures completed on each day of this week ---------- */
+const DS = {
+  ar:{ time:'وقت التعلّم', h:'ساعة', of:n=>'من '+n+' ساعة متاحة', ch:n=>'الفصل '+n, week:'المحاضرات المكتملة هذا الأسبوع', none:'أكمل محاضرة اليوم ليبدأ الرسم.' },
+  en:{ time:'Study time', h:'h', of:n=>'of '+n+' hours available', ch:n=>'Chapter '+n, week:'Lectures completed this week', none:'Complete a lecture today to start the chart.' }
+};
+function paintDash(avail){
+  const box = $('dash'); if(!box || !G) return;
+  const D = DS[root.dataset.lang||'ar'], mins = a => a.reduce((n,o)=>n+(parseFloat(o.x.dur)||0),0), hrs = m => String(Math.round(m/6)/10);
+  const total = mins(avail), done = avail.filter(o=>P[o.x.id]);
+  box.hidden = !total; if(!total) return;
+  const per = C.chapters.filter(c=>c.id!=='L').map(c=>({id:c.id, m:mins(done.filter(o=>o.c===c))}));
+  $('timePanel').innerHTML = '<h3>'+ic('clock')+D.time+'</h3><p class="ds-big"><span class="n">'+hrs(mins(done))+'</span><small>'+D.h+' '+D.of('<span class="n">'+hrs(total)+'</span>')+'</small></p>'+
+    '<div class="ds-seg" aria-hidden="true">'+per.map(p=>p.m?'<i class="s'+esc(p.id)+'" style="width:'+(p.m/total*100)+'%"></i>':'').join('')+'</div>'+
+    '<ul class="ds-key">'+per.map(p=>'<li><i class="s'+esc(p.id)+'"></i>'+D.ch('<span class="n">'+esc(p.id)+'</span>')+' <b class="n">'+hrs(p.m)+'</b></li>').join('')+'</ul>';
+  const ws = weekStart(new Date()), today = dKey(new Date());
+  const days = [0,1,2,3,4,5,6].map(i=>{ const k = dKey(dAdd(ws,i)); return {k, n:done.filter(o=>G.done[o.x.id]===k).length}; });
+  const max = Math.max(3, ...days.map(d=>d.n)), sum = days.reduce((a,d)=>a+d.n,0);
+  $('weekPanel').innerHTML = '<h3>'+ic('target')+D.week+'</h3><ol class="ds-week">'+days.map((d,i)=>
+    '<li class="'+(d.k===today?'today':'')+'"><b class="n">'+(d.n||'')+'</b><i style="height:'+(d.n?Math.max(14,d.n/max*76):6)+'px"></i><span>'+gs('wd')[i]+'</span></li>').join('')+'</ol>'+(sum?'':'<p class="ds-none">'+D.none+'</p>');
 }
 function render(){
   const first = (S.n||'').split(' ')[0];
@@ -1780,6 +1828,7 @@ if(reduce) frame(); else (function loop(){ frame(); requestAnimationFrame(loop);
 </script>
 
 <script src="motion.js" defer></script>
+<script src="glass-nav.js" defer></script>
 <script src="./serag-chat.js" data-endpoint="https://script.google.com/macros/s/AKfycbxsX5QlFlqKv-Ze1UUUrA9DJRnCa58qUdNyPgKwR95DBwawXCUHd754RCKH9-F6ReNekw/exec" data-source="portal" data-user-selector="#whoName" data-app-selector="#app" defer></script>
 </body>
 </html>
