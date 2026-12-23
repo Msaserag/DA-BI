@@ -447,6 +447,12 @@ button.watch{cursor:pointer;font-family:inherit}
 .sv-nps button{height:40px;border:1px solid var(--line-2);background:var(--surface);border-radius:10px;font-weight:800;font-size:13.5px;color:var(--ink-2);cursor:pointer;padding:0;transition:background .15s,border-color .15s,color .15s}
 .sv-nps button:hover{border-color:var(--teal)}
 .sv-nps button.on{background:var(--grad-btn);color:#fff;border-color:transparent}
+body:has(#svModal:not([hidden])) [data-serag-chat]{display:none!important}
+.sv-opts{display:flex;flex-wrap:wrap;gap:8px}
+.sv-opts button{min-height:44px;padding:8px 16px;border:1px solid var(--line-2);background:var(--surface);border-radius:12px;font:inherit;font-weight:700;font-size:14px;color:var(--ink-2);cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.sv-opts button:hover{border-color:var(--teal)}
+.sv-opts button.on{background:var(--grad-btn);color:#fff;border-color:transparent}
+.sv-opts button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .sv-ends{display:flex;justify-content:space-between;direction:ltr;font-size:12px;color:var(--ink-3);margin-top:6px}
 .sv-card textarea{width:100%;min-height:76px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);padding:12px 14px;font:inherit;font-size:15px;resize:vertical}
 .sv-card textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,201,167,.18)}
@@ -1023,19 +1029,49 @@ const SV_QS = [
   {k:'liked', text:true, opt:true, ar:'ما أكثر شيء أعجبك؟', en:'What did you like most?'},
   {k:'improve', text:true, opt:true, ar:'ما الذي تقترح تحسينه؟', en:'What should we improve?'}
 ];
+/* end-of-training round: shown instead of the questions above when the backend says it is open for this trainee's cohort (Settings > Final survey cohorts) */
+const SV_FINAL = [
+  {h:{ar:'تجربة التدريب',en:'Training experience'}},
+  {k:'overall', ar:'كيف تقيّم التدريب بشكل عام؟', en:'How would you rate the training overall?'},
+  {k:'trainer', ar:'كيف تقيّم شرح المدرب وتفاعله مع الأسئلة؟', en:'How would you rate the trainer\'s explanations and response to questions?'},
+  {k:'useful', ar:'ما مدى فائدة ما تعلّمته لعملك؟', en:'How useful is what you learned for your work?'},
+  {k:'live', ar:'ما مدى استفادتك من الجلسات المباشرة والتطبيق العملي؟', en:'How valuable were the live sessions and hands-on practice?'},
+  {k:'portal', ar:'كيف تقيّم البوابة والمحاضرات المسجّلة؟', en:'How would you rate the portal and the recorded lectures?'},
+  {k:'pace', opts:[['slow','أبطأ من اللازم','Too slow'],['right','مناسبة','Just right'],['fast','أسرع من اللازم','Too fast']], ar:'كيف كانت سرعة التدريب؟', en:'How was the pace of the training?'},
+  {h:{ar:'ثقتك في مهاراتك الآن',en:'Your confidence now'}},
+  {k:'cexcel', ar:'تحليل البيانات في Excel و Power Query', en:'Analyzing data with Excel and Power Query'},
+  {k:'cpbi', ar:'بناء التقارير في Power BI و DAX', en:'Building reports with Power BI and DAX'},
+  {k:'cai', ar:'استخدام الذكاء الاصطناعي في التحليل', en:'Using AI in your analysis'},
+  {k:'applied', opts:[['yes','نعم، طبّقته','Yes, already'],['soon','أخطط لذلك قريبًا','I plan to soon'],['no','ليس بعد','Not yet']], ar:'هل طبّقت ما تعلّمته في عملك؟', en:'Have you applied what you learned at work?'},
+  {h:{ar:'رأيك العام',en:'Overall'}},
+  {k:'nps', nps:true, ar:'ما احتمال أن توصي بهذه الدبلومة لزميل أو صديق؟', en:'How likely are you to recommend this diploma to a colleague or friend?', lo:{ar:'غير محتمل',en:'Not likely'}, hi:{ar:'محتمل جدًا',en:'Very likely'}},
+  {k:'benefit', text:true, opt:true, ar:'ما أكبر فائدة خرجت بها من الدبلومة؟', en:'What is the biggest benefit you gained from the diploma?'},
+  {k:'improve', text:true, opt:true, ar:'ما الذي تقترح تحسينه للدفعات القادمة؟', en:'What should we improve for the next cohorts?'},
+  {k:'next', text:true, opt:true, ar:'ما الموضوع الذي تودّ أن تتعلّمه بعد ذلك؟', en:'What would you like to learn next?'}
+];
+const SV_HEAD = {
+  first:{t:$('svTitle').innerHTML, p:$('svBody').querySelector('.lead').innerHTML},
+  final:{t:'<span class="ar">تقييم نهاية التدريب</span><span class="en">End-of-training feedback</span>',
+    p:'<span class="ar">وصلنا إلى ختام الدبلومة، ورأيك يهمّنا. يستغرق التقييم حوالي دقيقتين، والأسئلة المكتوبة اختيارية.</span><span class="en">We are wrapping up the diploma and your opinion matters. It takes about two minutes, and the written questions are optional.</span>'}
+};
+const svQs = () => SV.final ? SV_FINAL : SV_QS;
 const SVT = {
   ar:{need:'أكمل التقييمات المطلوبة (باللون المميّز) قبل الإرسال.', thanks:'شكرًا لتقييمك', opt:'اختياري', stars:['ضعيف','مقبول','جيد','جيد جدًا','ممتاز']},
   en:{need:'Please complete the required ratings before submitting.', thanks:'Thanks for your feedback', opt:'optional', stars:['Poor','Fair','Good','Very good','Excellent']}
 };
-const SV = {done:false, ready:false, ans:{}, timer:null, busy:false};
+const SV = {done:false, ready:false, final:false, ans:{}, timer:null, busy:false};
 const svT = k => SVT[root.dataset.lang||'ar'][k];
 function svBuild(){
+  const hd = SV_HEAD[SV.final ? 'final':'first'];
+  $('svTitle').innerHTML = hd.t; $('svBody').querySelector('.lead').innerHTML = hd.p;
   let h = '';
-  SV_QS.forEach(q=>{
+  svQs().forEach(q=>{
     if(q.h){ h += '<h3><span class="ar">'+q.h.ar+'</span><span class="en">'+q.h.en+'</span></h3>'; return; }
     const lab = '<b id="svl-'+q.k+'"><span class="ar">'+q.ar+'</span><span class="en">'+q.en+'</span>'+(q.opt?'<i><span class="ar">اختياري</span><span class="en">optional</span></i>':'')+'</b>';
     if(q.text){
       h += '<div class="sv-q"><label for="sv-'+q.k+'"><b><span class="ar">'+q.ar+'</span><span class="en">'+q.en+'</span><i><span class="ar">اختياري</span><span class="en">optional</span></i></b></label><textarea id="sv-'+q.k+'" maxlength="600" rows="3"></textarea></div>';
+    } else if(q.opts){
+      h += '<div class="sv-q" data-q="'+q.k+'">'+lab+'<div class="sv-opts" role="radiogroup" aria-labelledby="svl-'+q.k+'">'+q.opts.map(o=>'<button type="button" role="radio" aria-checked="false" data-k="'+q.k+'" data-v="'+o[0]+'"><span class="ar">'+o[1]+'</span><span class="en">'+o[2]+'</span></button>').join('')+'</div></div>';
     } else if(q.nps){
       let b = ''; for(let i=0;i<=10;i++) b += '<button type="button" role="radio" aria-checked="false" data-k="nps" data-v="'+i+'">'+i+'</button>';
       h += '<div class="sv-q" data-q="nps">'+lab+'<div class="sv-nps" role="radiogroup" aria-labelledby="svl-nps">'+b+'</div><div class="sv-ends"><span class="ar">'+q.lo.ar+'</span><span class="en">'+q.lo.en+'</span><span class="ar">'+q.hi.ar+'</span><span class="en">'+q.hi.en+'</span></div></div>';
@@ -1049,10 +1085,10 @@ function svBuild(){
   SV.ans = {};
 }
 function svPick(btn){
-  const k = btn.dataset.k, v = +btn.dataset.v;
+  const k = btn.dataset.k, opt = !!btn.closest('.sv-opts'), v = opt ? btn.dataset.v : +btn.dataset.v;
   SV.ans[k] = v;
   btn.parentNode.querySelectorAll('button').forEach(b=>{
-    const bv = +b.dataset.v, on = k==='nps' ? bv===v : bv<=v;
+    const bv = opt ? b.dataset.v : +b.dataset.v, on = opt || k==='nps' ? bv===v : bv<=v;
     b.classList.toggle('on', on); b.setAttribute('aria-checked', bv===v ? 'true':'false');
   });
   const box = btn.closest('.sv-q'); if(box) box.style.removeProperty('outline');
@@ -1196,11 +1232,12 @@ async function svInit(tries){
     if((r.code==='network' || r.code==='server_error') && (tries||0) < 3 && S) setTimeout(()=>{ if(S) svInit((tries||0)+1); }, [8000,30000,60000][tries||0]);
     return;
   }
-  SV.ready = true; SV.done = !!r.done;
+  SV.final = !!(r.final && r.final.open);
+  SV.ready = true; SV.done = SV.final ? !!r.final.done : !!r.done;
   svSetBtn(); svSchedule(90000);
 }
 function svNudge(){ if(SV.ready && !SV.done) svSchedule(4000); }
-function svReset(){ clearTimeout(SV.timer); SV.ready = false; SV.done = false; $('rateBtn').hidden = true; $('svModal').hidden = true; document.body.style.overflow = ''; }
+function svReset(){ clearTimeout(SV.timer); SV.ready = false; SV.done = false; SV.final = false; $('rateBtn').hidden = true; $('svModal').hidden = true; document.body.style.overflow = ''; }
 $('rateBtn').addEventListener('click', svShow);
 $('svX').addEventListener('click', svClose);
 $('svLater').addEventListener('click', svClose);
@@ -1217,7 +1254,7 @@ $('svQs').addEventListener('keydown', e=>{
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !$('svModal').hidden && !SV.busy) svClose(); });
 $('svForm').addEventListener('submit', async e=>{
   e.preventDefault(); if(SV.busy) return;
-  const need = SV_QS.filter(q=>q.k && !q.text && SV.ans[q.k]==null);
+  const need = svQs().filter(q=>q.k && !q.text && SV.ans[q.k]==null);
   document.querySelectorAll('#svQs .sv-q').forEach(b=>b.style.removeProperty('outline'));
   if(need.length){
     need.forEach(q=>{ const b = $('svQs').querySelector('[data-q="'+q.k+'"]'); if(b) b.style.outline = '2px solid var(--gold)'; b && (b.style.outlineOffset = '6px'); b && (b.style.borderRadius = '10px'); });
@@ -1228,9 +1265,10 @@ $('svForm').addEventListener('submit', async e=>{
   const btn = $('svBtn'), lbl = btn.querySelector('.lbl'), old = lbl.innerHTML;
   SV.busy = true; btn.disabled = true; lbl.textContent = t('checking');
   const a = SV.ans;
-  const r = await api({action:'survey_submit', token:TOKEN, lang:root.dataset.lang||'ar',
-    training:a.training, content:a.content, live:a.live, platform:a.platform, video:a.video, nps:a.nps,
-    liked:$('sv-liked').value.trim(), improve:$('sv-improve').value.trim(), publish:$('sv-publish').checked});
+  const body = Object.assign({action:'survey_submit', token:TOKEN, lang:root.dataset.lang||'ar', publish:$('sv-publish').checked}, a);
+  svQs().forEach(q=>{ if(q.text) body[q.k] = $('sv-'+q.k).value.trim(); });
+  if(SV.final) body.round = 'final';
+  const r = await api(body);
   SV.busy = false; btn.disabled = false; lbl.innerHTML = old;
   if(r.ok || r.code==='already'){
     SV.done = true; svSetBtn(); clearTimeout(SV.timer);
